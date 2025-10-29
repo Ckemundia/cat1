@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Marks Entry System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f8f8f8;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #004d99;
+        }
+
+        /* Modal Styling */
+        #marksModal {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 8% auto;
+            padding: 20px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        input {
+            width: 90%;
+            margin: 6px 0;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background-color: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Student Marks Entry</h2>
+    <button onclick="openModal()">Enter Marks</button>
+
+    <!-- Modal -->
+    <div id="marksModal">
+        <div class="modal-content">
+            <h3>Enter Student Marks</h3>
+            <p>Student <span id="studentNum">1</span> of 20</p>
+
+            <input type="number" id="a1" placeholder="Assignment 1 marks">
+            <input type="number" id="a2" placeholder="Assignment 2 marks">
+            <input type="number" id="cat" placeholder="CAT marks">
+            <input type="number" id="final" placeholder="Final Exam marks">
+
+            <br>
+            <button onclick="saveMarks()">Save & Next</button>
+        </div>
+    </div>
+
+    <!-- Table to Display Results -->
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Assignment 1</th>
+                <th>Assignment 2</th>
+                <th>CAT</th>
+                <th>Final Exam</th>
+            </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+
+    <script>
+        let currentStudent = 1;
+        const totalStudents = 20;
+        const results = [];
+
+        function openModal() {
+            document.getElementById("marksModal").style.display = "block";
+        }
+
+        function saveMarks() {
+            try {
+                let a1 = Number(document.getElementById("a1").value);
+                let a2 = Number(document.getElementById("a2").value);
+                let cat = Number(document.getElementById("cat").value);
+                let finalExam = Number(document.getElementById("final").value);
+
+                // Validation
+                if ([a1, a2, cat, finalExam].some(isNaN)) {
+                    throw new Error("All marks must be numeric.");
+                }
+
+                if ([a1, a2, cat, finalExam].some(m => m < 0 || m > 100)) {
+                    throw new Error("Marks must be between 0 and 100.");
+                }
+
+                // Save the marks
+                results.push({ student: currentStudent, a1, a2, cat, finalExam });
+
+                // Display in table instantly
+                const row = `<tr>
+                      <td>${currentStudent}</td>
+                      <td>${a1}</td>
+                      <td>${a2}</td>
+                      <td>${cat}</td>
+                      <td>${finalExam}</td>
+                    </tr>`;
+                document.getElementById("resultsBody").innerHTML += row;
+
+                // Reset for next student
+                currentStudent++;
+                document.getElementById("a1").value = "";
+                document.getElementById("a2").value = "";
+                document.getElementById("cat").value = "";
+                document.getElementById("final").value = "";
+
+                // Update student number or close
+                if (currentStudent > totalStudents) {
+                    alert("All 20 students' marks entered successfully!");
+                    document.getElementById("marksModal").style.display = "none";
+                } else {
+                    document.getElementById("studentNum").innerText = currentStudent;
+                }
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+    </script>
+</body>
+
+</html>
